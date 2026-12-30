@@ -1,0 +1,21 @@
+{# One column. Used by the board page and by the column create/update reply. #}
+<section class="column" data-id="{{ column.id }}">
+  <header class="column-header" draggable="true"
+          style="background: {{ column.color }}; color: {{ column.color|text_color }}">
+    <span class="column-name">{{ column.name }}</span>
+    <span class="column-count">{{ column.cards|length }}</span>
+    <button type="button" class="column-menu-button icon" aria-label="Column menu"
+            title="Column menu">⋯</button>
+    <div class="menu column-menu" hidden>
+      <button type="button" data-action="rename">Rename</button>
+      <label>Colour <input type="color" class="column-color" value="{{ column.color|lower }}"></label>
+      <button type="button" data-action="delete">Delete</button>
+    </div>
+  </header>
+  <div class="cards">
+    {%- for card_id in column.cards %}
+      {%- with card = cards[card_id] %}{% include "_card.html" %}{% endwith %}
+    {%- endfor %}
+  </div>
+  <button type="button" class="add-card">+ Add card</button>
+</section>

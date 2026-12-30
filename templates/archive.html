@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='dialog.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='archive.js') }}" defer></script>
+{% endblock %}
+
+{% block main %}
+  <div class="archive" id="archive" data-area="{{ area }}">
+    <nav class="tabs" id="tabs">
+      {%- for name in AREAS %}
+        <a class="tab{% if name == area %} active{% endif %}" href="/archive?area={{ name }}"
+           data-area="{{ name }}">{{ name|capitalize }}
+          <span class="tab-count">{{ counts[name] }}</span></a>
+      {%- endfor %}
+    </nav>
+
+    <div id="area-view">
+      <div class="rows" id="area-rows">
+        {%- for card in rows %}
+          {%- with row_area = area, show_area = False %}{% include "_archive_row.html" %}{% endwith %}
+        {%- endfor %}
+      </div>
+      <button type="button" id="area-more" class="show-more" {% if not has_more %}hidden{% endif %}>Show more</button>
+    </div>
+
+    <div id="search-view" hidden>
+      <div class="rows" id="search-rows"></div>
+      <p id="search-empty" class="empty" hidden>No parked card matches.</p>
+      <button type="button" id="search-more" class="show-more" hidden>Show more</button>
+    </div>
+  </div>
+
+  <dialog id="restore-dialog" class="small-dialog">
+    <form method="dialog">
+      <label>Restore to column
+        <select id="restore-column">
+          {%- for column in columns %}<option value="{{ column.id }}">{{ column.name }}</option>{% endfor %}
+        </select>
+      </label>
+      <div class="dialog-buttons">
+        <button value="restore">Restore</button>
+        <button value="cancel" formnovalidate>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  {% set read_only = True %}
+  {% include "_dialog.html" %}
+{% endblock %}

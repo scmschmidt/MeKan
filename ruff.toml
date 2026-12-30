@@ -1,0 +1,6 @@
+# Lint settings for `ruff check .` (see docs/designs/mekan.md, file 27).
+[lint]
+ignore = [
+    "EXE001",  # every Python file has the shebang; only the two programs are executable
+    "TRY004",  # structural problems in config/columns files are all ValueError
+]

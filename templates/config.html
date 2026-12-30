@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='config.js') }}" defer></script>
+{% endblock %}
+
+{% block main %}
+  <form id="config-form" class="config">
+    <section>
+      <h2>Board title</h2>
+      <input type="text" name="title" value="{{ board_config.title }}" maxlength="100" required>
+    </section>
+
+    <section>
+      <h2>Date format</h2>
+      <select name="date_format">
+        {%- for fmt in DATE_FORMATS %}
+          <option value="{{ fmt }}" {% if fmt == board_config.date_format %}selected{% endif %}>{{ fmt }}</option>
+        {%- endfor %}
+      </select>
+    </section>
+
+    <section>
+      <h2>Categories</h2>
+      <table class="categories">
+        <thead><tr><th>Name</th><th>Colour</th><th>Cards</th><th></th></tr></thead>
+        <tbody id="categories">
+          {%- for category in board_config.categories %}
+            <tr class="category-row" data-id="{{ category.id }}" data-usage="{{ usage[category.id] }}">
+              <td><input type="text" class="cat-name" value="{{ category.name }}" maxlength="100"
+                         required {% if category.id == "default" %}readonly{% endif %}></td>
+              <td><input type="color" class="cat-color" value="{{ category.color|lower }}"></td>
+              <td class="cat-usage">{{ usage[category.id] }}</td>
+              <td><button type="button" class="delete-category"
+                          {% if category.id == "default" %}disabled title="'default' cannot be deleted"{% endif %}>Delete</button></td>
+            </tr>
+          {%- endfor %}
+        </tbody>
+      </table>
+      <button type="button" id="add-category">Add category</button>
+    </section>
+
+    <section>
+      <h2>Template fields</h2>
+      <p class="hint">These fields are added (empty) to every new card.</p>
+      <ul id="template" class="template">
+        {%- for entry in board_config.template %}
+          <li class="template-row">
+            <select class="tpl-type">
+              <option value="text" {% if entry.type == "text" %}selected{% endif %}>Text</option>
+              <option value="checklist" {% if entry.type == "checklist" %}selected{% endif %}>Checklist</option>
+            </select>
+            <input type="text" class="tpl-name" value="{{ entry.name }}" maxlength="100" required>
+            <button type="button" class="tpl-up icon" aria-label="Move up" title="Move up">↑</button>
+            <button type="button" class="tpl-down icon" aria-label="Move down" title="Move down">↓</button>
+            <button type="button" class="tpl-delete icon" aria-label="Delete" title="Delete">×</button>
+          </li>
+        {%- endfor %}
+      </ul>
+      <button type="button" id="add-template">Add field</button>
+    </section>
+
+    <div class="config-save">
+      <button type="submit">Save</button>
+      <span id="saved" class="saved" hidden>Saved</span>
+    </div>
+  </form>
+
+  <template id="category-row-template">
+    <tr class="category-row" data-id="" data-usage="0">
+      <td><input type="text" class="cat-name" maxlength="100" required></td>
+      <td><input type="color" class="cat-color" value="#cccccc"></td>
+      <td class="cat-usage">0</td>
+      <td><button type="button" class="delete-category">Delete</button></td>
+    </tr>
+  </template>
+  <template id="template-row-template">
+    <li class="template-row">
+      <select class="tpl-type"><option value="text">Text</option><option value="checklist">Checklist</option></select>
+      <input type="text" class="tpl-name" maxlength="100" required>
+      <button type="button" class="tpl-up icon" aria-label="Move up" title="Move up">↑</button>
+      <button type="button" class="tpl-down icon" aria-label="Move down" title="Move down">↓</button>
+      <button type="button" class="tpl-delete icon" aria-label="Delete" title="Delete">×</button>
+    </li>
+  </template>
+{% endblock %}

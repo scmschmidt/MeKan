@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='dialog.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='board.js') }}" defer></script>
+{% endblock %}
+
+{% block main %}
+  <div class="board" id="board">
+    <div class="columns" id="columns">
+      {% for column in columns %}{% include "_column.html" %}{% endfor %}
+    </div>
+    <div class="add-column">
+      <button type="button" id="add-column">+ Add column</button>
+      <form id="add-column-form" class="inline-form" hidden>
+        <input type="text" name="name" maxlength="100" placeholder="Column name" required>
+        <button type="submit">Add</button>
+        <button type="button" class="cancel">Cancel</button>
+      </form>
+    </div>
+  </div>
+  {% set read_only = False %}
+  {% include "_dialog.html" %}
+{% endblock %}

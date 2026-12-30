@@ -1,0 +1,19 @@
+{# One card on the board. The board page and the save replies share this file. #}
+{%- set category = category_of(card, board_config) %}
+{%- set done, total = checklist_counts(card) %}
+<div class="card" draggable="true" data-id="{{ card.id }}" data-search="{{ card|search_text }}"
+     data-due="{{ card.due or '' }}" data-end="{{ card.end or '' }}"
+     style="background: {{ category.color }}; color: {{ category.color|text_color }}">
+  <div class="card-title">{{ card.title|md_inline }}</div>
+  <div class="card-badges">
+    {%- if card.due %}<span class="date-label" data-date="{{ card.due }}" title="Due date">Due {{ card.due|date }}</span>{% endif %}
+    {%- if card.end %}<span class="date-label" data-date="{{ card.end }}" title="End date">End {{ card.end|date }}</span>{% endif %}
+    {%- if total %}<span class="badge{% if done == total %} complete{% endif %}" title="Checklist items done">☑ {{ done }}/{{ total }}</span>{% endif %}
+    {%- if card.description.strip() %}<span class="badge" title="Has a description">≡</span>{% endif %}
+    {%- if has_field_text(card) %}<span class="badge" title="Has text fields">✎</span>{% endif %}
+  </div>
+  <div class="card-actions">
+    <button type="button" class="move-to icon" aria-label="Move to…" title="Move to…">⇥</button>
+    <button type="button" class="delete-card icon" aria-label="Delete card" title="Delete card">×</button>
+  </div>
+</div>

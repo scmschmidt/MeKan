@@ -1,0 +1,78 @@
+{# The card dialog. dialog.js fills it from the templates below.
+   `read_only` is set by the including page (true on the archive page). #}
+<dialog id="card-dialog" class="card-dialog{% if read_only %} read-only{% endif %}"
+        data-read-only="{{ 'true' if read_only else 'false' }}">
+  <button type="button" class="dialog-close icon" aria-label="Close" title="Close">×</button>
+  <div class="dialog-body"></div>
+</dialog>
+
+<template id="dialog-template">
+  <div class="part dlg-title" data-part="title">
+    <div class="view"></div>
+    <button type="button" class="edit icon" aria-label="Edit title" title="Edit title">✎</button>
+  </div>
+  <div class="dlg-meta">
+    <label>Category <select class="dlg-category"></select></label>
+    <label>Due <input type="date" class="dlg-date" data-key="due"></label>
+    <button type="button" class="clear-date icon" data-key="due" aria-label="Clear due date"
+            title="Clear due date">×</button>
+    <label>End <input type="date" class="dlg-date" data-key="end"></label>
+    <button type="button" class="clear-date icon" data-key="end" aria-label="Clear end date"
+            title="Clear end date">×</button>
+  </div>
+  <div class="part dlg-description" data-part="description">
+    <h3>Description
+      <button type="button" class="edit icon" aria-label="Edit description"
+              title="Edit description">✎</button></h3>
+    <div class="view markdown"></div>
+  </div>
+  <div class="dlg-fields"></div>
+  <div class="dlg-add-field">
+    <select class="add-field" aria-label="Add field"></select>
+  </div>
+</template>
+
+<template id="text-field-template">
+  <div class="field part" data-type="text">
+    <h3><span class="field-name" title="Click to rename"></span>
+      <button type="button" class="edit icon" aria-label="Edit field" title="Edit field">✎</button>
+      <button type="button" class="remove-field icon" aria-label="Remove field"
+              title="Remove field">🗑</button></h3>
+    <div class="view markdown"></div>
+  </div>
+</template>
+
+<template id="checklist-field-template">
+  <div class="field" data-type="checklist">
+    <h3><span class="field-name" title="Click to rename"></span>
+      <span class="checklist-count"></span>
+      <button type="button" class="remove-field icon" aria-label="Remove checklist"
+              title="Remove checklist">🗑</button></h3>
+    <ul class="items"></ul>
+    <input type="text" class="new-item" maxlength="1000" placeholder="Add an item (Enter)">
+  </div>
+</template>
+
+<template id="item-template">
+  <li class="item">
+    <span class="handle" title="Drag to reorder">⠿</span>
+    <input type="checkbox" class="item-done" aria-label="Done">
+    <span class="item-text"></span>
+    <button type="button" class="remove-item icon" aria-label="Delete item"
+            title="Delete item">×</button>
+  </li>
+</template>
+
+<template id="editor-template">
+  <div class="editor">
+    <textarea></textarea>
+    <div class="editor-buttons">
+      <button type="button" class="save">Save</button>
+      <button type="button" class="cancel">Cancel</button>
+      <span class="hint">Ctrl+Enter saves, Esc cancels</span>
+    </div>
+  </div>
+</template>
+
+{# Data for dialog.js. JSON is not executed, so the CSP allows it. #}
+<script type="application/json" id="dialog-data">{{ dialog_data|tojson }}</script>

@@ -812,7 +812,8 @@ writes itself. It maps a WeKan board export like this:
     GitHub/GitLab), and the field text is the value as it is. A bare URL in it
     is shown as a link. Empty values create no field, so a card gets one to five
     extra fields (in the real export: 252 cards, 325 values, 195 cards with one
-    value, 57 with more). The config template is not changed. The values are
+    value, 57 with more). A value of only whitespace counts as empty; the real
+    export has 9, so its import creates 316 fields. The config template is not changed. The values are
     not all pure URLs (52 contain spaces or line breaks), so they are copied
     unchanged and not parsed.
 
@@ -1552,8 +1553,9 @@ working directory, only the "default" category and an empty template.
             `AtomicString`, so it is not parsed again.
         *   Both register a tree processor at priority 15 (after `inline` at
             20, before `prettify` at 10). It applies the allow-list from
-            "Markdown and browser security": link targets are trimmed and
-            lowercased; a target whose scheme is not `http`, `https` or
+            "Markdown and browser security": link targets are trimmed, and
+            the scheme is lowercased for the check (the stored link keeps its
+            case, because paths can depend on it); a target whose scheme is not `http`, `https` or
             `mailto` (including a target without a scheme and one with
             control characters in the scheme) is replaced by its text; every
             `img` becomes a link to its source with the same check; every link
@@ -1625,8 +1627,9 @@ working directory, only the "default" category and an empty template.
             tab. Copy unsaved text, then reload.", version}`. This is the only
             place that defines the text.
         *   `RuleError` → 400. `NotFound` → 404.
-        *   `StoreFailed` → 500 with `{error: "MeKan has a write problem.
-            Restart it."}`.
+        *   `StoreFailed`, and the `OSError` of the file step that failed
+            first (the store has logged it and set `failed`), → 500 with
+            `{error: "MeKan has a write problem. Restart it."}`.
         *   Any other exception → logged with traceback, then 500 with
             `{error: "Internal error, see mekan.log"}`.
         *   Non-API paths get a plain HTML error page.
@@ -2080,7 +2083,56 @@ A tab is a link to `/archive?area=<area>`. The page
     *   Builds a working directory with 300 board cards, and one with 5,000
         parked cards (spread over the three areas, some containing "toner"),
         in a temporary directory. `test_web.py` uses them for the timing check.
-    *   Tests import it with `from tests import helpers`.
+    *   Tests import it with `from tests import helpers`. `tests/__init__.py`
+        (empty) makes `tests` a package.
+
+#### 27. `ruff.toml` (Create)
+
+*   **Type / Scope**: lint settings.
+*   **Proposed Changes**: ruff 0.17 (`python314-ruff`) enables a broad rule
+    set by default. Two of its rules contradict this design and are ignored:
+    `EXE001` (every Python file has the shebang, but only the two programs
+    are executable) and `TRY004` (`normalize_config` and `normalize_columns`
+    raise `ValueError` for every structural problem, also for a wrong type).
+    Further ignores need a reason in a comment.
+
+#### 28. `Dockerfile` and `.containerignore` (Create)
+
+*   **Type / Scope**: container image for running MeKan on the author's host
+    with rootless Podman (added after the first implementation, at the
+    author's request).
+*   **Proposed Changes**:
+    *   Base image `registry.opensuse.org/opensuse/tumbleweed`. The packages
+        `python314`, `python314-Flask`, `python314-PyYAML` and
+        `python314-Markdown` come from the Tumbleweed repository with
+        `zypper`, so the policy is kept inside the image too.
+    *   The image holds only the program: the five modules, `wekan_import.py`,
+        `templates/` and `static/`, copied by name. The working directory is
+        never part of the image; it is the volume `/data`. `.containerignore`
+        also excludes `wekan-export-board.json`, the tests and the design.
+    *   `ENTRYPOINT ["/usr/bin/python3.14", "/app/mekan.py", "/data"]`, with
+        `--host 127.0.0.1 --port 8085` as the default `CMD`.
+    *   **Network (decided during implementation):** the container uses the
+        host's network (`--network=host`). MeKan then binds `127.0.0.1` on the
+        host itself, and the Host check stays on. A published port would need
+        a wildcard bind inside the container, which switches the Host check
+        off.
+    *   **User:** the process runs as root inside the container. With rootless
+        Podman that is the host user, so the files in the volume belong to that
+        user (mode 0600 as always). The volume gets the SELinux label `:Z`.
+    *   **Time zone:** the container uses the host's time zone (`--tz=local`),
+        because MeKan shows `moved_on` and imports WeKan dates as local dates.
+    *   `podman stop` sends SIGTERM, which MeKan handles like Ctrl-C.
+
+#### 29. `contrib/mekan.container` (Create)
+
+*   **Type / Scope**: Podman Quadlet unit for autostart as the user.
+*   **Proposed Changes**: copied to `~/.config/containers/systemd/`, it makes
+    systemd generate the user service `mekan.service` that runs the image with
+    the settings of file 28 and the volume `%h/mekan-board:/data:Z`. It is
+    started at boot (`WantedBy=default.target`, plus `loginctl enable-linger`
+    so the user's services start without a login). The README documents
+    building, updating and starting.
 
 ### Verification Plan
 
@@ -2092,6 +2144,10 @@ A tab is a link to `/archive?area=<area>`. The page
 *   **Self-checks:** `python3.14 render.py` and `python3.14 files.py`.
 *   **Static analysis:** `ruff check .` (the Tumbleweed package `python314-ruff`;
     accepted by the author for development only).
+*   **Container:** as a normal user, `podman build`, start through the Quadlet
+    unit, check that the volume files belong to the user, and restart the
+    user's service manager (`systemctl restart user@<uid>`, as at a boot
+    with linger) to see MeKan start without a login.
 *   **Crash safety:** the crash test in `test_store.py` covers every file
     step of every multi-file operation, with the `SystemExit` limits described
     there and one `os._exit` case.

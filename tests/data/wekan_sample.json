@@ -1,0 +1,58 @@
+{
+  "_id": "boardSample01",
+  "title": "Sample board",
+  "lists": [
+    {"_id": "listTodo", "title": "To Do", "sort": 0, "archived": false},
+    {"_id": "listArchive", "title": "Archive", "sort": 3, "archived": false, "color": "navy"},
+    {"_id": "listAttic", "title": "Attic", "sort": 1.5, "archived": false},
+    {"_id": "listBacklog", "title": "Backlog", "sort": 2, "archived": false},
+    {"_id": "listOld", "title": "Old stuff", "sort": 4, "archived": true, "color": "red"}
+  ],
+  "swimlanes": [
+    {"_id": "laneDefault", "title": "Default", "archived": false},
+    {"_id": "laneOld", "title": "Old lane", "archived": true}
+  ],
+  "cards": [
+    {"_id": "cardBlue", "title": "Blue card with **bold**", "description": "Due card\nsecond line",
+     "listId": "listTodo", "sort": 2, "color": "blue", "archived": false,
+     "dueAt": "2027-01-15T11:00:00.000Z", "createdAt": "2026-03-01T09:30:00.123Z",
+     "dateLastActivity": "2026-11-01T10:00:00.000Z", "modifiedAt": "2026-11-01T10:00:00.000Z"},
+    {"_id": "cardPlain", "title": "Plain card", "description": "",
+     "listId": "listTodo", "sort": 1, "archived": false,
+     "endAt": "2027-02-01T00:00:00.000Z", "createdAt": "2026-03-02T09:30:00.000Z",
+     "customFields": [{"_id": "cfJira", "value": "https://jira.example/X-1"},
+                      {"_id": "cfBugzilla", "value": "bug 42\nsee notes"}]},
+    {"_id": "cardWekanArchived", "title": "Archived by WeKan", "description": "done",
+     "listId": "listTodo", "sort": 3, "color": "green", "archived": true,
+     "archivedAt": "2026-10-05T08:00:00.000Z", "dateLastActivity": "2026-10-06T08:00:00.000Z",
+     "createdAt": "2026-01-01T00:00:00.000Z"},
+    {"_id": "cardInArchive", "title": "In the Archive list", "description": null,
+     "listId": "listArchive", "sort": 0, "archived": false,
+     "dateLastActivity": "2026-09-01T12:00:00.000Z", "modifiedAt": "2026-08-01T12:00:00.000Z"},
+    {"_id": "cardInAttic", "title": "In the Attic list", "listId": "listAttic", "sort": 0,
+     "archived": false, "modifiedAt": "2026-07-01T12:00:00.000Z", "color": "green"},
+    {"_id": "cardInBacklog", "title": "In the Backlog list", "listId": "listBacklog", "sort": 0,
+     "archived": false},
+    {"_id": "cardOldList", "title": "Active card in an archived list", "listId": "listOld",
+     "sort": 0, "archived": false},
+    {"_id": "cardNoList", "title": "Card with a missing list", "listId": "listGone",
+     "sort": 5, "archived": false, "color": "teal",
+     "customFields": [{"_id": "cfJira", "value": ""}]}
+  ],
+  "checklists": [
+    {"_id": "clTasks", "cardId": "cardBlue", "title": "Tasks", "sort": 0}
+  ],
+  "checklistItems": [
+    {"_id": "item3", "checklistId": "clTasks", "title": "Third", "isFinished": false, "sort": 2},
+    {"_id": "item1", "checklistId": "clTasks", "title": "First", "isFinished": true, "sort": 0},
+    {"_id": "item2", "checklistId": "clTasks", "title": "Second", "isFinished": false, "sort": 1}
+  ],
+  "customFields": [
+    {"_id": "cfJira", "name": "Jira Issue", "type": "text"},
+    {"_id": "cfBugzilla", "name": "Bugzilla", "type": "text"}
+  ],
+  "labels": [{"_id": "label1", "name": "Important", "color": "red"}],
+  "members": [{"userId": "user1"}],
+  "comments": [{"_id": "comment1", "cardId": "cardBlue", "text": "A comment"}],
+  "attachments": [{"_id": "attachment1", "cardId": "cardBlue"}]
+}

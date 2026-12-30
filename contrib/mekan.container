@@ -1,0 +1,38 @@
+# Podman Quadlet unit: runs MeKan as a user service that starts at boot.
+#
+# Install (as your normal user, not root):
+#   mkdir -p ~/.config/containers/systemd ~/mekan-board
+#   cp contrib/mekan.container ~/.config/containers/systemd/
+#   systemctl --user daemon-reload
+#   systemctl --user start mekan
+#   loginctl enable-linger "$USER"     # start at boot, without a login
+#
+# systemd generates mekan.service from this file. See README.md.
+
+[Unit]
+Description=MeKan kanban board
+
+[Quadlet]
+# MeKan uses the host network and binds 127.0.0.1, so it does not need to
+# wait for network-online.target (which can delay the start by 90 s).
+DefaultDependencies=false
+
+[Container]
+Image=localhost/mekan:latest
+ContainerName=mekan
+# The host's network: MeKan binds 127.0.0.1 on the host, so its Host check stays on.
+Network=host
+# Dates are shown in the host's time zone.
+Timezone=local
+# The working directory with the board data (%h is your home directory).
+Volume=%h/mekan-board:/data:Z
+# Address and port; change them here.
+Exec=--host 127.0.0.1 --port 8085
+
+[Service]
+Restart=on-failure
+# MeKan finishes a running change on SIGTERM; give it time.
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

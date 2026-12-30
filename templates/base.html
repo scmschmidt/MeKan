@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  {# The data version this page was rendered from; every save sends it. #}
+  <meta name="mekan-version" content="{{ version }}">
+  <title>{{ board_config.title }} – MeKan</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='common.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</head>
+<body class="page-{{ page }}">
+  <header class="topbar">
+    <span class="board-title">{{ board_config.title }}</span>
+    <nav>
+      <a href="/" {% if page == "board" %}class="active"{% endif %}>Board</a>
+      <a href="/archive" {% if page == "archive" %}class="active"{% endif %}>Archive</a>
+      <a href="/config" {% if page == "config" %}class="active"{% endif %}>Config</a>
+    </nav>
+    {% if page in ("board", "archive") %}
+      <input type="search" id="search" placeholder="Search ( / )" autocomplete="off"
+             aria-label="Search">
+    {% endif %}
+  </header>
+
+  <div id="banner" class="banner" hidden>
+    <span class="banner-text"></span>
+    <button type="button" id="banner-reload" hidden>Reload</button>
+  </div>
+  {% if broken_count %}
+    <div class="banner banner-fixed">{{ broken_count }} files were set aside in broken/ since the start</div>
+  {% endif %}
+  {% if store_failed %}
+    <div class="banner banner-fixed">MeKan has a write problem. Restart it.</div>
+  {% endif %}
+
+  <main>{% block main %}{% endblock %}</main>
+</body>
+</html>

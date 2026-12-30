@@ -1,0 +1,18 @@
+# Never send these to the image build (the Dockerfile copies files by name;
+# this is a second guard).
+wekan-export-board.json
+*.json
+tests/
+docs/
+**/__pycache__/
+.ruff_cache/
+*.code-workspace
+*.log
+.mekan.lock
+cards/
+archive/
+attic/
+backlog/
+broken/
+config.yaml
+columns.yaml

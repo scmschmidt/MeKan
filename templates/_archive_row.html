@@ -1,0 +1,12 @@
+{# One parked card on the archive page. `row_area` is its area; `show_area`
+   adds the area label (search results). #}
+{%- set category = category_of(card, board_config) %}
+<div class="row" data-id="{{ card.id }}" data-area="{{ row_area }}">
+  <span class="strip" style="background: {{ category.color }}"></span>
+  <span class="row-title">{{ card.title|md_inline }}</span>
+  {%- if show_area %}<span class="area-label">{{ row_area|capitalize }}</span>{% endif %}
+  <span class="row-category">{{ category.name }}</span>
+  <span class="row-date" title="Moved here on">{{ card.moved_on|local_date|date }}</span>
+  <button type="button" class="move-to icon" aria-label="Move to…" title="Move to…">⇥</button>
+  <button type="button" class="delete-card icon" aria-label="Delete card" title="Delete card">×</button>
+</div>
